@@ -733,6 +733,21 @@ BEGIN
   FROM r_PayFormCR pcr
   INNER JOIN r_PayForms p ON p.PayFormCode = pcr.PayFormCode
   WHERE pcr.CashType = @CashType
+    AND NOT EXISTS (
+    SELECT 1
+    FROM r_PayFormCR g
+    INNER JOIN r_PayFormCR f
+      ON f.CashType = g.CashType
+     AND f.CRPayFormCode = g.CRPayFormCode
+    INNER JOIN r_PayForms fp ON fp.PayFormCode = f.PayFormCode
+    WHERE @CashType = 39
+      AND @GroupPayFormCode <> -1
+      AND g.PayFormCode = @GroupPayFormCode
+      AND g.CashType = pcr.CashType
+      AND g.CRPayFormCode = pcr.CRPayFormCode
+      AND f.PayFormCode < p.PayFormCode
+    )
+  ORDER BY p.PayFormCode
 
   UPDATE #RetPays SET SumDB = @RetSumCashDB, SumCR = @RetSumCashCR WHERE PayFormCode IN (SELECT PayFormCode FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND CRPayFormCode = 0)
   UPDATE #RetPays SET SumDB = @RetSumCardDB, SumCR = @RetSumCardCR WHERE PayFormCode IN (SELECT PayFormCode FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND CRPayFormCode = 1 AND PayFormCode <> 11)
