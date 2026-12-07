@@ -6142,3 +6142,4 @@ INSERT dbo.z_Translations(MsgID, TypeID, RU, UK) VALUES (2762, 1, 'Печата�
 INSERT dbo.z_Translations(MsgID, TypeID, RU, UK) VALUES (535, 0, 'Проверять обязательные поля при закрытии "Монитора перевода"', 'Перевіряти обов''язкові поля під час закриття "Монітора перекладу"');
 INSERT dbo.z_Translations(MsgID, TypeID, RU, UK) VALUES (1001182, 10, 'Перевод', 'Переклад');
 INSERT dbo.z_Translations(MsgID, TypeID, RU, UK) VALUES (2768, 1, 'Обрабатывать статус коррекции от термимнала', 'Обробляти статус коррекції від термінала');
+INSERT dbo.z_Translations(MsgID, TypeID, RU, UK) VALUES (536, 0, 'Код формы оплаты для группировки оплат в ПРРО', 'Код форми оплати для угруповання оплат у ПРРО');
