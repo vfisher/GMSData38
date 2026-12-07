@@ -31,6 +31,8 @@ BEGIN
   DECLARE @SaleLevySum_0 numeric(21, 9), @SaleLevySum_1 numeric(21, 9), @SaleLevySum_2 numeric(21, 9), @SaleLevySum_3 numeric(21, 9), @SaleLevySum_4 numeric(21, 9), @SaleLevySum_5 numeric(21, 9)
   DECLARE @RetLevySum_0 numeric(21, 9), @RetLevySum_1 numeric(21, 9), @RetLevySum_2 numeric(21, 9), @RetLevySum_3 numeric(21, 9), @RetLevySum_4 numeric(21, 9), @RetLevySum_5 numeric(21, 9)
   DECLARE @SoftwareCashType int, @VirtualCashType int
+  DECLARE @GroupPayFormCode int
+  DECLARE @SaleSumGroupPayFormCode numeric(21, 9), @RetSumGroupPayFormCode numeric(21, 9) 
 
   /* SET @ParamsIn = '{"CRID":2}' */
   SET @ParamsOut = '{}'
@@ -38,6 +40,7 @@ BEGIN
   SET @CRID = JSON_VALUE(@ParamsIn, '$.CRID')
   SET @CashType = ISNULL((SELECT CashType FROM r_CRs WITH(NOLOCK) WHERE CRID = @CRID),0)
   SET @Time = GetDate()
+  SET @GroupPayFormCode = ISNULL(TRY_CONVERT(int, dbo.zf_Var('t_SaleGroupPayFormCodeByCRPayFormCode')), -1)
 
   /* SET @RoundTaxSum = dbo.zf_Var('z_RoundTaxSum') */
   /* SELECT @CountSymbolRoundTax = ISNULL((SELECT LEN(REPLACE(STR(@RoundTaxSum, 20, 10), '0', ' ')) - 10),2) */ 
@@ -204,6 +207,13 @@ BEGIN
   SELECT @SaleSumCustom4 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_SalePays WHERE PayFormCode = @PayFormCodeCustom4
   SELECT @SaleSumCustom5 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_SalePays WHERE PayFormCode = @PayFormCodeCustom5
 
+  IF (@CashType = 39) AND (@GroupPayFormCode <> -1) AND EXISTS (SELECT 1 FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND PayFormCode = @GroupPayFormCode AND CRPayFormCode = 1)
+  BEGIN
+    SELECT @SaleSumGroupPayFormCode = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_SalePays WHERE PayFormCode IN (@GroupPayFormCode)
+    SELECT @SaleSumCCard = @SaleSumCCard + @SaleSumGroupPayFormCode
+    SELECT @SaleSumOther = @SaleSumOther - @SaleSumGroupPayFormCode
+  END  
+
   SELECT @SaleSumType0 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_SalePays WHERE PayFormCode IN (SELECT PayFormCode FROM #r_PayForms WHERE CRPayTypeCode = 0)
   SET @SaleSumType0 = @SaleSumType0 + @CashBack
   SELECT @SaleSumType1 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_SalePays WHERE PayFormCode IN (SELECT PayFormCode FROM #r_PayForms WHERE CRPayTypeCode = 1)
@@ -220,6 +230,13 @@ BEGIN
   SELECT @SumRetCustom3 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_CRRetPays WHERE PayFormCode = @PayFormCodeCustom3
   SELECT @SumRetCustom4 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_CRRetPays WHERE PayFormCode = @PayFormCodeCustom4
   SELECT @SumRetCustom5 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_CRRetPays WHERE PayFormCode = @PayFormCodeCustom5
+
+  IF (@CashType = 39) AND (@GroupPayFormCode <> -1) AND EXISTS (SELECT 1 FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND PayFormCode = @GroupPayFormCode AND CRPayFormCode = 1)
+  BEGIN
+    SELECT @RetSumGroupPayFormCode = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_CRRetPays WHERE PayFormCode IN (@GroupPayFormCode)
+    SELECT @SumRetCCard = @SumRetCCard + @RetSumGroupPayFormCode
+    SELECT @SumRetOther = @SumRetOther - @RetSumGroupPayFormCode
+  END  
 
   SELECT @RetSumType0 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_CRRetPays WHERE PayFormCode IN (SELECT PayFormCode FROM #r_PayForms WHERE CRPayTypeCode = 0)
   SELECT @RetSumType1 = ROUND(ISNULL(SUM(SumCC_wt), 0), 2) FROM #t_CRRetPays WHERE PayFormCode IN (SELECT PayFormCode FROM #r_PayForms WHERE CRPayTypeCode = 1)
