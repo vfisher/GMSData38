@@ -188,6 +188,7 @@ BEGIN
   DECLARE @WPID int
   DECLARE @RoundInCheque bit
   DECLARE @ParamsOut varchar(max)
+  DECLARE @GroupPayFormCode int
 
   DROP TABLE IF EXISTS #Sale
   DROP TABLE IF EXISTS #SalePays
@@ -208,6 +209,8 @@ BEGIN
   CREATE TABLE #RetTaxes(Cat1 varchar(250), Cat2 varchar(250), [Name] varchar(250), ValueDB numeric(21,9), ValueCR numeric(21,9), Diff numeric(21,9))
 
   CREATE TABLE #Rezult(ID int identity, Cat1 varchar(250), Cat2 varchar(250), [Name] varchar(250), ValueDB numeric(21,9), ValueCR numeric(21,9), Diff numeric(21,9))
+
+  SET @GroupPayFormCode = ISNULL(TRY_CONVERT(int, dbo.zf_Var('t_SaleGroupPayFormCodeByCRPayFormCode')), -1)
 
   /* Begin: CR */
   /* Код РРО */
@@ -698,6 +701,21 @@ BEGIN
   FROM r_PayFormCR pcr
   INNER JOIN r_PayForms p ON p.PayFormCode = pcr.PayFormCode
   WHERE pcr.CashType = @CashType
+    AND NOT EXISTS (
+    SELECT 1
+    FROM r_PayFormCR g
+    INNER JOIN r_PayFormCR f
+      ON f.CashType = g.CashType
+     AND f.CRPayFormCode = g.CRPayFormCode
+    INNER JOIN r_PayForms fp ON fp.PayFormCode = f.PayFormCode
+    WHERE @CashType = 39
+      AND @GroupPayFormCode <> -1
+      AND g.PayFormCode = @GroupPayFormCode
+      AND g.CashType = pcr.CashType
+      AND g.CRPayFormCode = pcr.CRPayFormCode
+      AND f.PayFormCode < p.PayFormCode
+    )
+  ORDER BY p.PayFormCode
 
   UPDATE #SalePays SET SumDB = @SaleSumCashDB, SumCR = @SaleSumCashCR WHERE PayFormCode IN (SELECT PayFormCode FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND CRPayFormCode = 0)
   UPDATE #SalePays SET SumDB = @SaleSumCardDB, SumCR = @SaleSumCardCR WHERE PayFormCode IN (SELECT PayFormCode FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND CRPayFormCode = 1)
@@ -715,6 +733,21 @@ BEGIN
   FROM r_PayFormCR pcr
   INNER JOIN r_PayForms p ON p.PayFormCode = pcr.PayFormCode
   WHERE pcr.CashType = @CashType
+    AND NOT EXISTS (
+    SELECT 1
+    FROM r_PayFormCR g
+    INNER JOIN r_PayFormCR f
+      ON f.CashType = g.CashType
+     AND f.CRPayFormCode = g.CRPayFormCode
+    INNER JOIN r_PayForms fp ON fp.PayFormCode = f.PayFormCode
+    WHERE @CashType = 39
+      AND @GroupPayFormCode <> -1
+      AND g.PayFormCode = @GroupPayFormCode
+      AND g.CashType = pcr.CashType
+      AND g.CRPayFormCode = pcr.CRPayFormCode
+      AND f.PayFormCode < p.PayFormCode
+    )
+  ORDER BY p.PayFormCode
 
   UPDATE #RetPays SET SumDB = @RetSumCashDB, SumCR = @RetSumCashCR WHERE PayFormCode IN (SELECT PayFormCode FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND CRPayFormCode = 0)
   UPDATE #RetPays SET SumDB = @RetSumCardDB, SumCR = @RetSumCardCR WHERE PayFormCode IN (SELECT PayFormCode FROM r_PayFormCR WITH(NOLOCK) WHERE CashType = @CashType AND CRPayFormCode = 1 AND PayFormCode <> 11)
