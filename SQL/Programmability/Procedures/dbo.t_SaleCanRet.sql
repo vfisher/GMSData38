@@ -20,13 +20,15 @@ BEGIN
     @PayFormName varchar(200),
     @CashType int,
     @InetChequeNum varchar(200),
-    @SetChangeInetChequeNumForCRRet bit;
+    @SetChangeInetChequeNumForCRRet bit,
+    @CallToExternalDBCompleted bit;
 
   SELECT
     @DocID = TRY_CONVERT(bigint, JSON_VALUE(@ParamsIn, '$.DocID')),
     @OurID = CONVERT(int, JSON_VALUE(@ParamsIn, '$.OurID')),
     @WPID = CONVERT(int, JSON_VALUE(@ParamsIn, '$.WPID')),
     @CRID = CONVERT(int, JSON_VALUE(@ParamsIn, '$.CRID')),
+    @CallToExternalDBCompleted = ISNULL(JSON_VALUE(@ParamsIn, '$.CallToExternalDBCompleted'), 1),
     @IsFreeRet = CASE
       WHEN JSON_VALUE(@ParamsIn, '$.IsFreeRet') IN ('true', '1')
         THEN 1
@@ -54,9 +56,9 @@ BEGIN
       FROM t_Sale
       WHERE DocID = @DocID AND OurID = @OurID;
 
-      IF @SaleDocID IS NULL
+      IF @SaleDocID IS NULL AND @CallToExternalDBCompleted = 1
         BEGIN
-          -- Пустое сообщение позволяет клиенту искать чек через GMSApi.
+          SELECT @Msg = dbo.zf_Translate('Чек с номером ') + CAST(@DocID AS varchar(20)) + dbo.zf_Translate(' не существует.')
           SET @Continue = 0;
         END;
 
