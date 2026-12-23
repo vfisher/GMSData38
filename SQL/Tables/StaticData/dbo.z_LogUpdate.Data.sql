@@ -276,6 +276,7 @@ INSERT dbo.z_LogUpdate(LogID, DocTime, TableCode, ChID, PKValue, UserCode) VALUE
 INSERT dbo.z_LogUpdate(LogID, DocTime, TableCode, ChID, PKValue, UserCode) VALUES (4586, '2024-09-19 11:24:11.497', 10440001, 100000008, '[10]', 0);
 INSERT dbo.z_LogUpdate(LogID, DocTime, TableCode, ChID, PKValue, UserCode) VALUES (4587, '2024-09-19 11:25:35.607', 10440001, 100000009, '[11]', 0);
 INSERT dbo.z_LogUpdate(LogID, DocTime, TableCode, ChID, PKValue, UserCode) VALUES (4588, '2024-09-19 11:25:54.387', 10440001, 100000009, '[11]', 0);
+INSERT dbo.z_LogUpdate(LogID, DocTime, TableCode, ChID, PKValue, UserCode) VALUES (2, '2026-12-23 14:49:43.193', 10440001, 13, '[13]', 0);
 GO
 SET IDENTITY_INSERT dbo.z_LogUpdate OFF
 GO
