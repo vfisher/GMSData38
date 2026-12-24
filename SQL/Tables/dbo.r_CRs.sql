@@ -47,6 +47,7 @@
   [PrintChequeCopy] [bit] NOT NULL DEFAULT (1),
   [BackupCRJournalStartDate] [smalldatetime] NOT NULL DEFAULT ('1900-01-01 08:00:00'),
   [TimeOutExitFromOfflineSession] [int] NOT NULL DEFAULT (10),
+  [MaxOfflineDocumentsPerPackage] [int] NULL DEFAULT (0),
   CONSTRAINT [pk_r_CRs] PRIMARY KEY CLUSTERED ([CRID])
 )
 ON [PRIMARY]

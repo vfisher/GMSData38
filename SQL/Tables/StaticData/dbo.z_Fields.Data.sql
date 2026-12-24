@@ -12519,3 +12519,4 @@ INSERT dbo.z_Fields(TableCode, FieldName, FieldPosID, FieldInfo, Required, DataS
 INSERT dbo.z_Fields(TableCode, FieldName, FieldPosID, FieldInfo, Required, DataSize, DBDefault) VALUES (1001027, 'TranslationTableName', 33, NULL, 0, 255, NULL);
 INSERT dbo.z_Fields(TableCode, FieldName, FieldPosID, FieldInfo, Required, DataSize, DBDefault) VALUES (1001029, 'UsePrimaryKeyAsSortOrder', 4, NULL, 1, 1, '((1))');
 INSERT dbo.z_Fields(TableCode, FieldName, FieldPosID, FieldInfo, Required, DataSize, DBDefault) VALUES (1001183, 'LanguageName', 3, NULL, 1, 100, NULL);
+INSERT dbo.z_Fields(TableCode, FieldName, FieldPosID, FieldInfo, Required, DataSize, DBDefault) VALUES (10452001, 'MaxOfflineDocumentsPerPackage', 154, NULL, 1, 4, '((0))');
